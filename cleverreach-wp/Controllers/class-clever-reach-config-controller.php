@@ -67,7 +67,27 @@ class Clever_Reach_Config_Controller extends Clever_Reach_Base_Controller {
 	 */
 	private function get_config_parameters() {
 		$queue_repository = new Queue_Repository();
-		$all              = $queue_repository->find_all();
+		// Serialized task data is not selected, because it can contain CleverReach access and refresh tokens.
+		$all = $queue_repository->find_all(
+			null,
+			null,
+			0,
+			0,
+			array(
+				'id',
+				'type',
+				'status',
+				'queueName',
+				'progress',
+				'retries',
+				'failureDescription',
+				'createTimestamp',
+				'queueTimestamp',
+				'startTimestamp',
+				'finishTimestamp',
+				'failTimestamp',
+			)
+		);
 
 		$product_search_parameters = $this->config_service->getProductSearchParameters();
 		unset( $product_search_parameters['password'] );

@@ -7,18 +7,14 @@
 
 namespace CleverReach\WordPress\Controllers;
 
-use CleverReach\WordPress\Components\InfrastructureServices\Config_Service;
 use CleverReach\WordPress\Components\Repositories\Base_Repository;
 use CleverReach\WordPress\Components\Utility\Helper;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Forms\Models\Form;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\RepositoryRegistry;
-use CleverReach\WordPress\IntegrationCore\BusinessLogic\Utility\SingleSignOn\SingleSignOnProvider;
-use CleverReach\WordPress\IntegrationCore\Infrastructure\Interfaces\Required\Configuration;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ORM\Exceptions\QueryFilterInvalidParamException;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ORM\Exceptions\RepositoryNotRegisteredException;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ORM\QueryFilter\Operators;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ORM\QueryFilter\QueryFilter;
-use CleverReach\WordPress\IntegrationCore\Infrastructure\ServiceRegister;
 
 /**
  * Class Clever_Reach_Forms_Controller
@@ -93,41 +89,15 @@ class Clever_Reach_Forms_Controller extends Clever_Reach_Base_Controller {
 	}
 
 	/**
-	 * Redirects user to either single sign on link or, if it's not available, base link to form on CR.
+	 * Redirects user to the form on CR. Only users who can manage options get the single sign-on link,
+	 * other users get the regular link and have to log in to CR themselves.
 	 */
 	public function open_form_in_cleverreach() {
 		if ( ! $form_id = $this->get_param( 'form_id' ) ) {
 			$this->return_error( __( 'Bad Request. Form ID not provided.' ) );
 		}
 
-		$deep_link = '/admin/forms_layout_create.php?id=' . $form_id;
-		$link      = '';
-
-		try {
-			$link = SingleSignOnProvider::getUrl( $deep_link );
-		} catch ( \Exception $exception ) {
-		}
-
-		if ( empty( $link ) ) {
-			$link = $this->get_fallback_link( $deep_link );
-		}
-
-		wp_redirect( $link );
-	}
-
-	/**
-	 * Returns fallback link to CleverReach form.
-	 *
-	 * @param string $deep_link
-	 *
-	 * @return string
-	 */
-	private function get_fallback_link( $deep_link ) {
-		/** @var Config_Service $config_service */
-		$config_service = ServiceRegister::getService( Configuration::CLASS_NAME );
-		$user_info      = $config_service->getUserInfo();
-
-		return 'https://' . $user_info[ 'login_domain' ] . $deep_link;
+		wp_redirect( Helper::get_cleverreach_link( '/admin/forms_layout_create.php?id=' . $form_id ) );
 	}
 
 	/**

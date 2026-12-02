@@ -7,6 +7,7 @@ use CleverReach\WordPress\Components\BusinessLogicServices\Recipient_Service;
 use CleverReach\WordPress\Components\Entities\Contact;
 use CleverReach\WordPress\Components\InfrastructureServices\Config_Service;
 use CleverReach\WordPress\Components\Repositories\Base_Repository;
+use CleverReach\WordPress\Components\Utility\Helper;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Forms\Models\DoiEmail;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Forms\Models\Form;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Interfaces\Attributes;
@@ -14,7 +15,6 @@ use CleverReach\WordPress\IntegrationCore\BusinessLogic\Proxy;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\RepositoryRegistry;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Sync\RecipientSyncTask;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Sync\SendDoiEmailsTask;
-use CleverReach\WordPress\IntegrationCore\BusinessLogic\Utility\SingleSignOn\SingleSignOnProvider;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Interfaces\Required\Configuration;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Logger\Logger;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ORM\Exceptions\QueryFilterInvalidParamException;
@@ -235,7 +235,7 @@ class Clever_Reach_CF7_Controller {
 				'is_user_info_incomplete' => $this->is_user_info_incomplete(),
 				'recipient_tags'          => '',
 				'attributes'              => array(),
-				'cr_data_page'            => SingleSignOnProvider::getUrl( self::CR_GENERAL_SETTINGS_PAGE ),
+				'cr_data_page'            => Helper::get_cleverreach_link( self::CR_GENERAL_SETTINGS_PAGE ),
 			) );
 
 			if ( ! empty( $cr_settings ) ) {

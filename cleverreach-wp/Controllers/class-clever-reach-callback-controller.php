@@ -25,6 +25,7 @@ use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\Exception
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\Queue;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\QueueItem;
 use CleverReach\WordPress\Components\Utility\Helper;
+use CleverReach\WordPress\Components\Utility\OAuth_State;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\Exceptions\HttpCommunicationException;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\Exceptions\HttpRequestException;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\Exceptions\RefreshTokenExpiredException;
@@ -67,9 +68,24 @@ class Clever_Reach_Callback_Controller extends Clever_Reach_Base_Controller {
 	}
 
 	/**
-	 * Validates the request
+	 * Validates the request.
+	 *
+	 * The callback is publicly reachable, so it is accepted only with a valid single-use state
+	 * created when an administrator opened the authorization on this site. The login cookie
+	 * cannot be checked here, because browsers do not send it to the callback loaded in a
+	 * cross-site iframe.
 	 */
 	private function validate_request() {
+		if ( ! OAuth_State::consume( $this->get_param( 'state' ) ) ) {
+			wp_send_json(
+				array(
+					'status'  => false,
+					'message' => __( 'The authorization request is invalid or has expired. Please reload the page and try again.', 'cleverreach-wp' ),
+				),
+				403
+			);
+		}
+
 		$code = $this->get_param( 'code' );
 
 		if ( empty( $code ) ) {
@@ -193,6 +209,41 @@ class Clever_Reach_Callback_Controller extends Clever_Reach_Base_Controller {
 	}
 
 	/**
+	 * Rejects auth info of a different CleverReach account than the one already connected.
+	 * Switching to another account is possible only after resetting the plugin.
+	 *
+	 * @param Config_Service $config Configuration service.
+	 * @param AuthInfo       $auth_info Auth info received in the callback.
+	 */
+	private function validate_account( $config, AuthInfo $auth_info ) {
+		$db_user_info = $config->getUserInfo();
+		if ( empty( $db_user_info['id'] ) ) {
+			return;
+		}
+
+		try {
+			$api_user_info = $this->get_user_info( $auth_info );
+		} catch ( \Exception $exception ) {
+			$this->die_json(
+				array(
+					'status'  => false,
+					'message' => __( 'Failed to fetch CleverReach account information.', 'cleverreach-wp' ),
+				)
+			);
+		}
+
+		if ( empty( $api_user_info['id'] ) || (string) $api_user_info['id'] !== (string) $db_user_info['id'] ) {
+			wp_send_json(
+				array(
+					'status'  => false,
+					'message' => __( 'This CleverReach account is different from the connected one.', 'cleverreach-wp' ),
+				),
+				403
+			);
+		}
+	}
+
+	/**
 	 * Queues refresh user info task
 	 *
 	 * @param AuthInfo $auth_info Auth info object.
@@ -202,6 +253,8 @@ class Clever_Reach_Callback_Controller extends Clever_Reach_Base_Controller {
 		$queue  = ServiceRegister::getService( Queue::CLASS_NAME );
 		/** @var Config_Service $config */
 		$config = ServiceRegister::getService( Configuration::CLASS_NAME );
+
+		$this->validate_account( $config, $auth_info );
 
 		try {
 			$config->setAuthInfo( $auth_info );

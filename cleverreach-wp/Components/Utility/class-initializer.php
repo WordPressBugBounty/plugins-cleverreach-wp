@@ -42,7 +42,6 @@ use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\TaskEvent
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\TaskRunner;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\TaskRunnerStatusStorage;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\TaskRunnerWakeup;
-use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\CurlHttpClient;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\Events\EventBus;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\GuidProvider;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Utility\NativeSerializer;
@@ -198,7 +197,7 @@ class Initializer {
 		ServiceRegister::registerService(
 			HttpClient::CLASS_NAME,
 			function () {
-				return new CurlHttpClient();
+				return new Curl_Http_Client();
 			}
 		);
 		ServiceRegister::registerService(

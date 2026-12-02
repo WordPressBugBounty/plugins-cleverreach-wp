@@ -15,6 +15,7 @@ use CleverReach\WordPress\Components\InfrastructureServices\Config_Service;
 use CleverReach\WordPress\Components\Sync\Default_Newsletter_Status_Sync_Task;
 use CleverReach\WordPress\Components\Sync\Initial_Sync_Task;
 use CleverReach\WordPress\Components\Utility\Helper;
+use CleverReach\WordPress\Components\Utility\OAuth_State;
 use CleverReach\WordPress\Components\Utility\Task_Queue;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Entity\TagCollection;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Interfaces\Recipients;
@@ -181,7 +182,14 @@ class Clever_Reach_Frontend_Controller extends Clever_Reach_Base_Controller {
 
 		return array(
 			'checkStatusUrl'      => Helper::get_controller_url( 'Check_Status', array( 'action' => 'refresh_user_info' ) ),
-			'authUrl'             => $this->get_proxy_service()->getAuthUrl( $redirect_url, $register_data, array( 'lang' => $user_language[ 0 ] ) ),
+			'authUrl'             => $this->get_proxy_service()->getAuthUrl(
+				$redirect_url,
+				$register_data,
+				array(
+					'lang'  => $user_language[ 0 ],
+					'state' => OAuth_State::create(),
+				)
+			),
 			'triggerType'         => $trigger_type,
 			'surveyUrl'           => Helper::get_controller_url( 'Survey', array( 'action' => 'handle' ) ),
 			'ignoreSurveyUrl'     => Helper::get_controller_url( 'Survey', array( 'action' => 'ignore' ) ),
@@ -257,7 +265,10 @@ class Clever_Reach_Frontend_Controller extends Clever_Reach_Base_Controller {
 			'authUrl'        => $this->get_proxy_service()->getAuthUrl(
 					$redirect_url,
 					$register_data,
-					array( 'lang' => $user_language[ 0 ] )
+					array(
+						'lang'  => $user_language[ 0 ],
+						'state' => OAuth_State::create(),
+					)
 				) . '#login',
 			'clientId'       => $user_info[ 'id' ],
 			'apiMessage'     => $message,
@@ -320,7 +331,10 @@ class Clever_Reach_Frontend_Controller extends Clever_Reach_Base_Controller {
 			'authUrl'        => $this->get_proxy_service()->getAuthUrl(
 					$redirect_url,
 					$register_data,
-					array( 'lang' => $user_language[ 0 ] )
+					array(
+						'lang'  => $user_language[ 0 ],
+						'state' => OAuth_State::create(),
+					)
 				) . '#login'
 		);
 	}

@@ -4,7 +4,7 @@ Tags: newsletter, email marketing tool, marketing automation, integration, email
 Requires at least: 4.9
 Tested up to: 7.1.2
 Requires PHP: 5.3
-Stable tag: 1.5.28
+Stable tag: 1.5.29
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,11 +62,17 @@ CleverReach® is one of the leading providers for email marketing and impresses 
 
 == Changelog ==
 
+#### 1.5.29 - November 30 2026
+
+**Updates**
+
+- Improved account connection and communication with CleverReach.
+
 #### 1.5.28 - November 18 2026
 
 **Updates**
 
-- Improved article search: only published, non-password-protected content is returned, and requests are now validated.
+- Improved article search endpoint.
 
 #### 1.5.27 - November 16 2026
 

@@ -11,6 +11,7 @@ use CleverReach\WordPress\Components\BusinessLogicServices\Notification_Service;
 use CleverReach\WordPress\Components\InfrastructureServices\Config_Service;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Entity\Notification;
 use CleverReach\WordPress\IntegrationCore\BusinessLogic\Interfaces\Notifications;
+use CleverReach\WordPress\IntegrationCore\BusinessLogic\Utility\SingleSignOn\SingleSignOnProvider;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\Interfaces\Required\Configuration;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\ServiceRegister;
 use CleverReach\WordPress\IntegrationCore\Infrastructure\TaskExecution\Queue;
@@ -186,6 +187,40 @@ class Helper {
 	 */
 	public static function get_event_handler_url() {
 		return self::get_controller_url( 'Event_Handler', array( 'action' => 'handle' ) );
+	}
+
+	/**
+	 * Returns link to a page in the connected CleverReach account.
+	 *
+	 * The single sign-on link logs the user into the CleverReach account, so it is generated only
+	 * for users who can manage options. Other users get the regular link and have to log in
+	 * to CleverReach themselves.
+	 *
+	 * @param string $deep_link Path of the CleverReach page, e.g. '/admin/account_settings.php'.
+	 *
+	 * @return string
+	 */
+	public static function get_cleverreach_link( $deep_link ) {
+		$link = '';
+
+		if ( current_user_can( 'manage_options' ) ) {
+			try {
+				$link = SingleSignOnProvider::getUrl( $deep_link );
+			} catch ( \Exception $exception ) {
+				$link = '';
+			}
+		}
+
+		if ( empty( $link ) ) {
+			/** @var Config_Service $config_service */
+			$config_service = ServiceRegister::getService( Configuration::CLASS_NAME );
+			$user_info      = $config_service->getUserInfo();
+			$link           = ! empty( $user_info['login_domain'] ) ?
+				'https://' . $user_info['login_domain'] . $deep_link :
+				SingleSignOnProvider::FALLBACK_URL;
+		}
+
+		return $link;
 	}
 
 	/**
